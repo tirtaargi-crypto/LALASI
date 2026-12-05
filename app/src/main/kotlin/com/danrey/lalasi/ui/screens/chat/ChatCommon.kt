@@ -1,0 +1,100 @@
+// ChatCommon.kt - small pieces every chat page shares: avatars, clock and day labels, the status banner
+
+package com.danrey.lalasi.ui.screens.chat
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.danrey.lalasi.ui.theme.InterFontFamily
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+private val AvatarColors = listOf(
+    0xFF5E5CE6, 0xFF30D158, 0xFFFF375F, 0xFFFF9F0A, 0xFF0A84FF, 0xFFBF5AF2, 0xFF64D2FF, 0xFFE8336D, 0xFF1FA463, 0xFFFF6B4A,
+).map { Color(it) }
+
+fun nameColor(name: String): Color = AvatarColors[(name.hashCode() and 0x7fffffff) % AvatarColors.size]
+
+/** a round avatar: the first letter of the name on a colour taken from the name; groups get a people glyph */
+@Composable
+fun ChatAvatar(name: String, size: Dp, group: Boolean = false, modifier: Modifier = Modifier, photoUrl: String = "", online: Boolean = false) {
+    val bitmap = remember(photoUrl) { if (photoUrl.isBlank()) null else FirebaseChat.decodePhoto(photoUrl)?.asImageBitmap() }
+    Box(modifier.size(size)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(size).clip(CircleShape).background(nameColor(name).copy(alpha = 0.9f)),
+        ) {
+            when {
+                bitmap != null -> androidx.compose.foundation.Image(
+                    bitmap = bitmap, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.size(size).clip(CircleShape),
+                )
+                group -> Icon(Icons.Rounded.Group, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.54f))
+                else -> Text(
+                    name.trim().firstOrNull()?.uppercase() ?: "?",
+                    style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.42f).sp, color = Color.White),
+                )
+            }
+        }
+        if (online) {
+            Box(
+                Modifier.align(Alignment.BottomEnd).size(size * 0.26f).clip(CircleShape).background(ChatPalette.canvas).padding(size * 0.04f)
+                    .clip(CircleShape).background(Color(0xFF30D158)),
+            )
+        }
+    }
+}
+
+private val clockFormat = ThreadLocal.withInitial { SimpleDateFormat("HH:mm", Locale.getDefault()) }
+private val dateFormat = ThreadLocal.withInitial { SimpleDateFormat("d MMM yyyy", Locale.getDefault()) }
+private val fullFormat = ThreadLocal.withInitial { SimpleDateFormat("EEEE, d MMM yyyy HH:mm", Locale.getDefault()) }
+
+fun clockOf(ts: Long): String = clockFormat.get()!!.format(Date(ts))
+fun fullTimeOf(ts: Long): String = fullFormat.get()!!.format(Date(ts))
+
+private fun dayStart(ts: Long): Long = Calendar.getInstance().apply {
+    timeInMillis = ts
+    set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+}.timeInMillis
+
+fun sameDay(a: Long, b: Long) = dayStart(a) == dayStart(b)
+
+fun dayLabel(ts: Long, now: Long = System.currentTimeMillis()): String {
+    val d = (dayStart(now) - dayStart(ts)) / 86_400_000L
+    return when {
+        d <= 0L -> "Hari ini"
+        d == 1L -> "Kemarin"
+        else -> dateFormat.get()!!.format(Date(ts))
+    }
+}
+
+/** the chat list's time: the clock today, "Kemarin", otherwise a short date */
+fun listTimeOf(ts: Long): String = when (val label = dayLabel(ts)) {
+    "Hari ini" -> clockOf(ts)
+    else -> label
+}
+
+fun mmss(ms: Long): String {
+    val s = (ms / 1000).coerceAtLeast(0)
+    return "%d:%02d".format(s / 60, s % 60)
+}
