@@ -1,0 +1,401 @@
+// FirebaseChat.kt
+//
+// Real accounts + the Realtime Database handle for the chat (2.4.44).
+//
+// Accounts: Firebase Authentication with e-mail/password, where the e-mail is "<username>@lalasi.app". The person only ever types a username and a
+// password. The UID Firebase gives is permanent; the username is reserved in /usernames/<name> = uid (the rules allow only the first writer).
+// Everything else (rooms, messages, presence, typing) lives in ChatRepository, which listens to this file's auth state.
+//
+// Offline: persistence is enabled, so reads come from the local cache and writes made offline are queued and sent when the connection returns.
+
+package com.danrey.lalasi.ui.screens.chat
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.util.Base64
+import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ServerValue
+import com.google.firebase.database.MutableData
+import com.google.firebase.database.Transaction
+import com.google.firebase.database.ValueEventListener
+import com.google.android.gms.tasks.Task
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeout
+import timber.log.Timber
+import java.io.ByteArrayOutputStream
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+data class DirUser(val uid: String, val username: String, val displayName: String, val photoUrl: String)
+
+data class PresenceInfo(val online: Boolean, val lastSeen: Long)
+
+object FirebaseChat {
+    private const val TAG = "FirebaseChat"
+    private const val EmailDomain = "lalasi.app"
+    private val UsernameRegex = Regex("^[a-z0-9_]{3,20}$")
+
+    private var app: Context? = null
+    private var persistenceSet = false
+
+    private val _uid = MutableStateFlow<String?>(null)
+    /** the signed-in account's permanent id, or null when signed out */
+    val uid: StateFlow<String?> = _uid.asStateFlow()
+
+    private var authListenerAdded = false
+
+    /** true only after the person chose to sign out (or switched account): any other disappearance of the sign-in is double-checked first */
+    @Volatile private var signOutRequested = false
+
+    /** true when google-services.json was in the build: without it there is no Firebase and the chat says so instead of crashing */
+    val available: Boolean
+        get() = app?.let { runCatching { FirebaseApp.getApps(it).isNotEmpty() }.getOrDefault(false) } == true
+
+    fun init(context: Context) {
+        if (app != null) return
+        app = context.applicationContext
+        // Normally google-services.json (the Gradle plugin) sets Firebase up. If that file never reached the build, set it up here with the same
+        // public client values (an Android API key identifies the app, it is not a secret), so the chat still works.
+        if (!available) {
+            runCatching {
+                FirebaseApp.initializeApp(
+                    app!!,
+                    com.google.firebase.FirebaseOptions.Builder()
+                        .setApplicationId("1:544062347888:android:d60f64e1721b9ac17eb2b5")
+                        .setApiKey("AIzaSyDukvB8OJ4mAQmIQlC9i3gSjTOFcI2IQgM")
+                        .setProjectId("lalasi-8f89e")
+                        .setGcmSenderId("544062347888")
+                        .setDatabaseUrl("https://lalasi-8f89e-default-rtdb.asia-southeast1.firebasedatabase.app")
+                        .build(),
+                )
+            }.onFailure { Timber.tag(TAG).w(it, "Manual Firebase setup failed") }
+        }
+        if (!available) {
+            Timber.tag(TAG).w("Firebase is not configured (no google-services.json in this build)")
+            return
+        }
+        runCatching {
+            db.apply {
+                if (!persistenceSet) { persistenceSet = true; setPersistenceEnabled(true) }
+            }
+        }.onFailure { Timber.tag(TAG).w(it, "Enabling database persistence failed") }
+        if (!authListenerAdded) {
+            authListenerAdded = true
+            val auth = FirebaseAuth.getInstance()
+            _uid.value = auth.currentUser?.uid
+            auth.addAuthStateListener { a ->
+                val now = a.currentUser?.uid
+                if (now != null || signOutRequested || _uid.value == null) {
+                    _uid.value = now
+                } else {
+                    // 2.4.48: a sign-in that vanishes without the person asking for it is checked again before the chat lets go of the account,
+                    // so a passing state change (token refresh, process start) never shows as a logout. Firebase itself ends a session that
+                    // is really invalid (account disabled/deleted/password changed): then the second look finds nobody and the sign-out stands.
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ _uid.value = runCatching { auth.currentUser?.uid }.getOrNull() }, 1_500L)
+                }
+            }
+        }
+    }
+
+    /**
+     * The Realtime Database of this Firebase project. The URL normally comes from google-services.json (firebase_url, present once the database
+     * was created before the file was downloaded). If the file lacks it, the default US instance URL is derived from the project id.
+     */
+    val db: FirebaseDatabase
+        get() {
+            val opts = FirebaseApp.getInstance().options
+            val url = opts.databaseUrl?.takeIf { it.isNotBlank() } ?: "https://lalasi-8f89e-default-rtdb.asia-southeast1.firebasedatabase.app"
+            return FirebaseDatabase.getInstance(url)
+        }
+    val auth: FirebaseAuth get() = FirebaseAuth.getInstance()
+
+    fun currentUid(): String? = if (available) auth.currentUser?.uid else null
+
+    // ---------------- helpers ----------------
+
+    fun normalizeUsername(raw: String): String = raw.trim().removePrefix("@").lowercase()
+
+    fun usernameError(u: String): String? = when {
+        u.length < 3 -> "Username minimal 3 karakter."
+        u.length > 20 -> "Username maksimal 20 karakter."
+        !UsernameRegex.matches(u) -> "Username hanya boleh huruf kecil, angka, dan garis bawah."
+        else -> null
+    }
+
+    private fun emailOf(username: String) = "$username@$EmailDomain"
+
+    internal suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { c: CancellableContinuation<T> ->
+        addOnCompleteListener { t ->
+            if (t.isSuccessful) c.resume(t.result) else c.resumeWithException(t.exception ?: IllegalStateException("Gagal"))
+        }
+    }
+
+    /** a person-readable message for whatever Firebase threw */
+    fun explain(e: Throwable): String = when (e) {
+        is FirebaseAuthUserCollisionException -> "Username sudah dipakai."
+        is FirebaseAuthWeakPasswordException -> "Kata sandi terlalu lemah (minimal 6 karakter)."
+        is FirebaseAuthInvalidUserException, is FirebaseAuthInvalidCredentialsException -> "Username atau kata sandi salah."
+        is FirebaseNetworkException -> "Tidak ada koneksi internet."
+        is kotlinx.coroutines.TimeoutCancellationException -> "Server tidak menjawab. Periksa koneksi lalu coba lagi."
+        else -> e.message?.takeIf { it.isNotBlank() } ?: "Terjadi kesalahan."
+    }
+
+    // ---------------- accounts ----------------
+
+    /** makes a new account; on any failure after the Firebase account exists it is removed again so no half-made account is left */
+    suspend fun register(usernameRaw: String, displayNameRaw: String, password: String, photoDataUri: String = ""): Result<Unit> = runCatching {
+        check(available) { "Firebase belum dikonfigurasi di build ini." }
+        val u = normalizeUsername(usernameRaw)
+        usernameError(u)?.let { throw IllegalArgumentException(it) }
+        require(password.length >= 6) { "Kata sandi minimal 6 karakter." }
+        val name = displayNameRaw.trim().ifBlank { u }.take(40)
+        withTimeout(20_000) {
+            val result = auth.createUserWithEmailAndPassword(emailOf(u), password).await()
+            val user = result.user ?: throw IllegalStateException("Akun tidak terbentuk.")
+            signOutRequested = false
+            rememberSignIn(u, password)
+            try {
+                db.getReference("usernames/$u").setValue(user.uid).await()
+                db.getReference("users/${user.uid}").setValue(
+                    mapOf("username" to u, "displayName" to name, "photoUrl" to photoDataUri, "lastSeen" to ServerValue.TIMESTAMP),
+                ).await()
+            } catch (e: Throwable) {
+                runCatching { user.delete().await() }
+                runCatching { auth.signOut() }
+                throw e
+            }
+            Unit
+        }
+    }.recoverCatching { throw IllegalStateException(explain(it), it) }
+
+    suspend fun login(usernameRaw: String, password: String): Result<Unit> = runCatching {
+        check(available) { "Firebase belum dikonfigurasi di build ini." }
+        val u = normalizeUsername(usernameRaw)
+        usernameError(u)?.let { throw IllegalArgumentException(it) }
+        withTimeout(20_000) {
+            val user = auth.signInWithEmailAndPassword(emailOf(u), password).await().user
+                ?: throw IllegalStateException("Gagal masuk.")
+            signOutRequested = false
+            rememberSignIn(u, password)
+            // an account made on another build may lack its public profile: make it so people can find it
+            val ref = db.getReference("users/${user.uid}")
+            val has = runCatching { ref.child("username").get().await().exists() }.getOrDefault(true)
+            if (!has) {
+                runCatching { db.getReference("usernames/$u").setValue(user.uid).await() }
+                runCatching {
+                    ref.setValue(mapOf("username" to u, "displayName" to u, "photoUrl" to "", "lastSeen" to ServerValue.TIMESTAMP)).await()
+                }
+            }
+            Unit
+        }
+    }.recoverCatching { throw IllegalStateException(explain(it), it) }
+
+    /**
+     * 3.0.1: the chat sign-in is kept (encrypted, per LALASI account) so that switching account and coming back signs the chat in again.
+     * Firebase holds one user at a time; the vault holds the others.
+     */
+    private suspend fun rememberSignIn(username: String, password: String) {
+        val ctx = app ?: return
+        val kind = com.danrey.lalasi.ui.screens.profile.AccountStore.activeKind(ctx)
+        com.danrey.lalasi.ui.screens.profile.ChatCredentialVault.save(ctx, kind, username, password)
+    }
+
+    /** signs the chat in with what the vault kept for [kind]; false when nothing was kept or it no longer works */
+    suspend fun restoreSignIn(kind: com.danrey.lalasi.ui.screens.profile.AccountKind): Boolean {
+        val ctx = app ?: return false
+        if (!available) return false
+        val saved = com.danrey.lalasi.ui.screens.profile.ChatCredentialVault.load(ctx, kind) ?: return false
+        return login(saved.username, saved.password).isSuccess
+    }
+
+    /** a real sign-out: Firebase's session ends, the chat's listeners are removed by ChatRepository when it sees the uid go away */
+    fun signOut() {
+        if (!available) return
+        signOutRequested = true
+        runCatching { auth.signOut() }
+    }
+
+    /**
+     * The session is kept across app restarts by Firebase itself (stored sign-in + refresh token, renewed on its own when the ID token
+     * runs out). This asks for the token once the connection is back, so a session that is still good is renewed now rather than
+     * on the first failing request. A failure here (no network, timeout, server busy) is NOT a logout: the account stays signed in and
+     * the chat just stays offline until the connection returns. Only Firebase's own verdict that the account is invalid ends it.
+     */
+    suspend fun verifySession() {
+        if (!available) return
+        val user = auth.currentUser ?: return
+        runCatching { withTimeout(15_000) { user.getIdToken(false).await() } }
+            .onFailure { Timber.tag(TAG).w(it, "Session check failed; keeping the session (${it.javaClass.simpleName})") }
+    }
+
+    // ---------------- profiles / directory ----------------
+
+    /** Change the public username and its Firebase Auth sign-in email while keeping the permanent UID and chat history. */
+    suspend fun renameUsername(usernameRaw: String): Result<Unit> = runCatching {
+        check(available) { "Firebase belum dikonfigurasi di build ini." }
+        val user = auth.currentUser ?: throw IllegalStateException("Masuk dulu untuk mengganti username.")
+        val profileRef = db.getReference("users/${user.uid}")
+        val profile = withTimeout(15_000) { profileRef.get().await() }
+        // Older accounts may have an Auth account but no public profile/index entry.
+        // Recover the old username from the Auth email and repair both database records.
+        val authUsername = user.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
+        val old = (profile.child("username").value as? String)
+            ?.takeIf { it.isNotBlank() }
+            ?: authUsername
+            ?: throw IllegalStateException("Username akun tidak dapat dipulihkan. Keluar lalu masuk kembali menggunakan username lama.")
+        val next = normalizeUsername(usernameRaw)
+        usernameError(next)?.let { throw IllegalArgumentException(it) }
+        if (next == old) return@runCatching Unit
+
+        val usernameRef = db.getReference("usernames/$next")
+        val reserved = suspendCancellableCoroutine<Boolean> { continuation ->
+            usernameRef.runTransaction(object : Transaction.Handler {
+                override fun doTransaction(data: MutableData): Transaction.Result {
+                    val current = data.value as? String
+                    return if (current == null || current == user.uid) {
+                        data.value = user.uid
+                        Transaction.success(data)
+                    } else Transaction.abort()
+                }
+                override fun onComplete(error: DatabaseError?, committed: Boolean, snapshot: DataSnapshot?) {
+                    if (!continuation.isActive) return
+                    if (error != null) continuation.resumeWithException(error.toException())
+                    else continuation.resume(committed)
+                }
+            }, false)
+        }
+        if (!reserved) throw IllegalStateException("Username @$next sudah digunakan.")
+
+        try {
+            withTimeout(20_000) { user.updateEmail(emailOf(next)).await() }
+            val updates = hashMapOf<String, Any?>(
+                "users/${user.uid}/username" to next,
+                "users/${user.uid}/displayName" to (profile.child("displayName").value as? String ?: old),
+                "users/${user.uid}/photoUrl" to (profile.child("photoUrl").value as? String ?: ""),
+                "usernames/$old" to null,
+                "usernames/$next" to user.uid,
+            )
+            withTimeout(20_000) { db.reference.updateChildren(updates).await() }
+        } catch (error: Throwable) {
+            // If the Auth email changed but the database update failed, try to restore the old sign-in email.
+            runCatching { user.updateEmail(emailOf(old)).await() }
+            runCatching { usernameRef.removeValue().await() }
+            throw error
+        }
+        Unit
+    }.recoverCatching { throw IllegalStateException(explain(it), it) }
+
+    fun updateProfile(displayName: String? = null, photoDataUri: String? = null) {
+        val uid = currentUid() ?: return
+        val up = HashMap<String, Any>()
+        displayName?.trim()?.takeIf { it.isNotEmpty() }?.let { up["displayName"] = it.take(40) }
+        photoDataUri?.let { up["photoUrl"] = it }
+        if (up.isNotEmpty()) db.getReference("users/$uid").updateChildren(up)
+    }
+
+    fun parseUser(s: DataSnapshot): DirUser? {
+        val key = s.key ?: return null
+        val username = s.child("username").value as? String ?: return null
+        return DirUser(key, username, s.child("displayName").value as? String ?: username, s.child("photoUrl").value as? String ?: "")
+    }
+
+    /** users whose username starts with [prefix] (empty prefix = the first users alphabetically); at most 40 */
+    suspend fun searchUsers(prefix: String): Result<List<DirUser>> = runCatching {
+        check(available && currentUid() != null) { "Masuk dulu untuk mencari pengguna." }
+        val p = normalizeUsername(prefix)
+        val base = db.getReference("users").orderByChild("username")
+        val q = if (p.isEmpty()) base.limitToFirst(40) else base.startAt(p).endAt(p + "\uf8ff").limitToFirst(40)
+        withTimeout(15_000) { q.get().await() }.children.mapNotNull { parseUser(it) }
+    }.recoverCatching { throw IllegalStateException(explain(it), it) }
+
+    suspend fun uidOfUsername(usernameRaw: String): Result<String> = runCatching {
+        val u = normalizeUsername(usernameRaw)
+        val indexed = withTimeout(15_000) { db.getReference("usernames/$u").get().await() }.value as? String
+        if (!indexed.isNullOrBlank()) return@runCatching indexed
+        // Heal legacy accounts whose public profile exists but username index was never created.
+        val match = withTimeout(15_000) {
+            db.getReference("users").orderByChild("username").equalTo(u).limitToFirst(1).get().await()
+        }.children.firstOrNull()
+        val recoveredUid = match?.key
+            ?: throw IllegalStateException("Pengguna @$u tidak ditemukan.")
+        runCatching { db.getReference("usernames/$u").setValue(recoveredUid).await() }
+        recoveredUid
+    }.recoverCatching { throw IllegalStateException(explain(it), it) }
+
+    suspend fun userOf(uid: String): DirUser? =
+        runCatching { withTimeout(15_000) { db.getReference("users/$uid").get().await() }.let { parseUser(it) } }.getOrNull()
+
+    fun userFlow(uid: String): Flow<DirUser?> = callbackFlow {
+        val ref = db.getReference("users/$uid")
+        val l = object : ValueEventListener {
+            override fun onDataChange(s: DataSnapshot) { trySend(parseUser(s)) }
+            override fun onCancelled(e: DatabaseError) { trySend(null) }
+        }
+        ref.addValueEventListener(l)
+        awaitClose { ref.removeEventListener(l) }
+    }
+
+    fun presenceFlow(uid: String): Flow<PresenceInfo> = callbackFlow {
+        val ref = db.getReference("presence/$uid")
+        val l = object : ValueEventListener {
+            override fun onDataChange(s: DataSnapshot) {
+                trySend(PresenceInfo(s.child("online").value as? Boolean ?: false, (s.child("lastSeen").value as? Number)?.toLong() ?: 0L))
+            }
+            override fun onCancelled(e: DatabaseError) { trySend(PresenceInfo(false, 0L)) }
+        }
+        ref.addValueEventListener(l)
+        awaitClose { ref.removeEventListener(l) }
+    }
+
+    // ---------------- profile pictures ----------------
+
+    /** a small square JPEG of the picture at [uriString], as a data: URI (about 5-10 KB), so profile photos need no file storage */
+    fun photoDataUri(context: Context, uriString: String?): String {
+        if (uriString.isNullOrBlank()) return ""
+        return runCatching {
+            val uri = Uri.parse(uriString)
+            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+            var sample = 1
+            while (opts.outWidth / (sample * 2) >= 256 && opts.outHeight / (sample * 2) >= 256) sample *= 2
+            val bmp = context.contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+            } ?: return ""
+            val side = minOf(bmp.width, bmp.height)
+            val square = Bitmap.createBitmap(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side)
+            val scaled = Bitmap.createScaledBitmap(square, 128, 128, true)
+            val out = ByteArrayOutputStream()
+            var q = 72
+            do {
+                out.reset(); scaled.compress(Bitmap.CompressFormat.JPEG, q, out); q -= 12
+            } while (out.size() > 16_000 && q > 20)
+            "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+        }.getOrDefault("")
+    }
+
+    fun decodePhoto(dataUri: String): Bitmap? {
+        if (!dataUri.startsWith("data:image")) return null
+        return runCatching {
+            val bytes = Base64.decode(dataUri.substringAfter(','), Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        }.getOrNull()
+    }
+}
