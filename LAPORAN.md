@@ -1,0 +1,32 @@
+# Laporan terbaru - LALASI 3.2.1
+
+Satu-satunya laporan di repo ini. Laporan lama (2.x dan sebelumnya) sudah dihapus; ringkasannya ada di `CHANGELOG.md`.
+Status: **belum dikompilasi di lingkungan penyusun**, build pertama lewat GitHub Actions; kirim log bila ada error.
+
+## Yang berubah di 3.2.1
+| Area | Perubahan |
+|---|---|
+| Halaman | Dengar Bersama = satu halaman untuk lagu, obrolan, cari, filter, pengguna, dan tombol lain. Route `chat_list` dan `chat_users` dihapus. |
+| Profil | Panel Dengar Bersama tanpa keterangan, tinggi 60 dp. |
+| Pencarian | Gabungan halaman akun, baca ulang, awalan server (username, nama tampilan), dan indeks username persis. Akun sendiri ikut tampil. |
+| LALASI CHAT | Gagal kirim kini terlihat (teks tetap, ada alasan). Penolakan server menyebut aturan database. |
+| Aturan | `.indexOn` users: username + displayName. Wajib publish ulang. |
+
+## Yang berubah di 3.0.x
+| Area | Perubahan |
+|---|---|
+| Ganti akun | Opsi "Keluar ke Welcome": akun disimpan utuh, sesi dikeluarkan, kembali ke Welcome. Akun Google tersimpan pulih langsung dari Welcome. |
+| Login chat | Username + kata sandi chat disimpan per akun (terenkripsi AES-GCM, kunci Android Keystore) dan masuk otomatis saat berpindah akun. Akun yang login sebelum versi ini perlu login chat sekali lagi. |
+| Obrolan | Tombol play di pesan lagu yang dibagikan menyala (cincin berdenyut + ikon jeda) saat lagunya diputar; ketuk untuk jeda / lanjut. |
+| Pembaruan | Pengecekan update aktif dan menunjuk ke Releases repo tirtaargi-crypto/LALASI; pop-up di Home + unduh dan pasang APK. Workflow membuat Release `v<versionName>` berisi APK arm64. |
+| Guitar Chord Player | Dibuat lalu dihapus penuh di 3.0.4 (permintaan). Tidak ada sisa kodenya. |
+| Dokumentasi | Laporan lama dihapus, README ditulis ulang singkat, screenshot dihapus. |
+
+## Syarat pembaruan otomatis
+1. Repo publik (aplikasi membaca Releases tanpa token).
+2. `versionName` / `versionCode` di `app/build.gradle.kts` naik tiap rilis.
+3. APK ditandatangani keystore yang sama (`app/persistent-debug.keystore`) agar terpasang di atas versi lama.
+
+## Catatan keamanan sebelum repo publik
+- `app/google-services.json` dan kunci klien Firebase ikut di repo. Kunci klien Firebase bukan rahasia, tetapi aturan database (`firebase/database.rules.json`) harus ketat karena chat memakainya, dan sebaiknya batasi kunci di Google Cloud Console (paket + SHA-1).
+- Jangan commit keystore rilis atau kunci pribadi.
