@@ -1,0 +1,197 @@
+# Changelog
+
+## 5.0.2 - Satu bintang di sudut, sapuan cahaya bertempo, Bagikan Lagu lebih simpel
+- Poster Studio video: bintang di sudut player kini satu bintang asli. Kartu tidak lagi membawa bintang diamnya sendiri saat kilau animasi menyala (`Layer.starBaked`); bintang animasi digambar tepat di titik yang sama (`PosterVectors.glintPoint`).
+- Sapuan cahaya diberi tempo: satu denyut per siklus gerak (Foto Live juga), sapuan lambat lalu bintang sudut menyala saat sapuan selesai, memudar, lalu jeda sebelum denyut berikutnya.
+- Bagikan Lagu: "Musik saja" jadi "Ambient", "Pemutar iOS 26" jadi "Player"; keterangan gaya dihapus agar simpel.
+- Ekspor menampilkan jendela proses (judul, progres, tombol batal).
+- Pilih lirik: panel kecil di halaman, ketuk untuk masuk halaman lirik layar penuh, tombol Selesai kembali.
+
+## 5.0.1 - Poster Studio 30 detik, mini player kapsul, Bagikan Lagu satu halaman
+- Poster Studio: ekspor video maksimal 30 detik. Pilihan durasi sama untuk Loop dan Foto Live: 3, 5, 10, 15, 20, 25, 30 dtk.
+- Mini player selalu berbentuk kapsul (sudut bulat penuh), sama seperti saat navbar menciut; lensa kaca ikut memakai radius yang sama.
+- Bagikan Lagu: satu halaman layar penuh untuk semuanya (pratinjau, gaya, warna dan kaca kartu, pilih lirik, bagian lagu, ekspor). Sheet bisa setinggi layar (`tall`).
+- Pratinjau besar (sekitar separuh layar), tombol "Ubah latar" penuh lebar di bawah pratinjau, tipografi lebih besar dan seragam (judul bagian 20 sp, isi 14-17 sp).
+- Pilih lirik kini ada di semua gaya (Musik saja, Pemutar iOS 26, Lirik); baris yang dipilih juga menentukan bagian lagu untuk video.
+
+## 5.0.0 - Mini player sekaca navbar
+- Mini player kini setinggi navbar (76 dp) sehingga sama besar dengan lingkaran navbar saat menciut; sampul mini 56 dp.
+- Kaca mini player sama dengan navbar: backdrop, warna, blur, lensa (refraksi), dan rim yang sama.
+- Versi dinaikkan ke 5.0.0 (versionCode 500).
+
+## 4.0.13 - Label navbar lebih pendek
+- Nama tab yang panjang ditampilkan satu kata di navbar ("Pustaka Anda" menjadi "Pustaka"), nama lengkap tetap jadi label aksesibilitas. Huruf pertama tidak lagi terpotong di tepi.
+- Versi dinaikkan ke 4.0.13 (versionCode 413).
+
+## 4.0.12 - Tulisan navbar tidak terpotong
+- Label tab navbar (mis. Pustaka) tidak lagi terpotong: ukuran huruf mengecil bertahap (11 sampai 8sp) bila nama terlalu panjang, tinggi baris dirapikan supaya huruf berekor (p, y, g) tidak terpangkas, dan klip kapsul pada tab dihapus.
+- Versi dinaikkan ke 4.0.12 (versionCode 412).
+
+## 4.0.11 - Navbar gelembung lebih besar
+- Tinggi navbar Liquid Glass 64dp menjadi 76dp (gelembung 68dp, ikon 27dp), jadi lingkaran saat menciut juga 76dp dan tidak terlalu kecil. Mini player ikut bergeser sesuai ukuran baru.
+- Versi dinaikkan ke 4.0.11 (versionCode 411).
+
+## 4.0.10 - Navbar gelembung ikut mengecil saat scroll
+- Saat halaman di-scroll, navbar Liquid Glass kembali menciut menjadi lingkaran di kiri (menyatu dengan mini player) dan membuka lagi saat di-scroll balik atau lingkarannya diketuk. Lingkaran memakai ikon tab yang sedang aktif.
+- Versi dinaikkan ke 4.0.10 (versionCode 410).
+
+## 4.0.9 - Navbar gelembung gaya AndroidLiquidGlass
+- **Navbar baru bergaya Liquid Glass (Kyant0/AndroidLiquidGlass)**: kapsul kaca yang membelokkan halaman di belakangnya, tab aktif di dalam gelembung bening yang bisa digeser, membesar jadi lensa dengan pecahan warna saat ditahan, dan meregang sesuai kecepatan.
+- Kode backdrop Kyant dimasukkan langsung ke proyek (app/src/main/kotlin/com/kyant/backdrop), tanpa dependensi Gradle, supaya tetap di Compose 1.10 dan compileSdk 36. Opsi kompilator -Xcontext-parameters ditambahkan karena kode itu memakainya.
+- Navbar lama tetap ada sebagai cadangan: ubah `USE_LIQUID_BUBBLE_NAV` di MainActivity menjadi `false`.
+- Versi dinaikkan ke 4.0.9 (versionCode 409).
+
+## 4.0.8 - Bibir navbar seperti foto referensi
+- **Bibir gelembung seperti di referensi**: strip kaca atas dan bawah dengan ujung melengkung, badan lebih susu di sisi navbar, garis luar tipis gelap, dan kilau biru muda di kedua ujungnya. Di ujung navbar bibir tetap melengkung jadi C.
+- **Tepi navbar ikut berefraksi saat gelembung ditahan**: tepi kaca navbar di bawah gelembung jadi bibir yang lebih dalam, menarik dan memecah warna gambar lebih kuat, lalu memudar halus ke kiri dan kanan.
+- **Rim tipis banget** di seluruh gelembung (garis setengah dp dengan sedikit cahaya di dalamnya).
+- Gelembung keluar 13dp di atas dan bawah supaya bibirnya terbaca.
+- Versi dinaikkan ke 4.0.8 (versionCode 408).
+
+## 4.0.7 - Login Google ke YouTube Music lebih andal
+- **Login memakai halaman Google asli untuk YouTube Music** (alamat masuk khusus YouTube Music), lalu mendarat di music.youtube.com dan sesi disimpan otomatis. Sandi tidak pernah dilihat LALASI.
+- **Penyamaran webview diperbaiki**: penanda webview dihapus lebih bersih supaya Google tidak menolak masuk.
+- **Tombol "Sudah login? Buka YouTube Music"** di bawah halaman login, kalau halaman berhenti di tengah jalan.
+- Sesi dibaca langsung dari cookie music.youtube.com.
+- Versi dinaikkan ke 4.0.7 (versionCode 407).
+
+## 4.0.6 - Gelembung navbar kembali ke gaya 3.2.10, ukuran lebih kecil, geser tanpa delay
+- **Gelembung seperti di 3.2.10** (bibir kaca cair dengan tepi pelangi dan refraksi), tetapi lebih kecil: tingginya navbar ditambah 10dp di atas dan bawah (6dp di ujung), lebarnya sekitar 1,3 tab. Badan gelembung tetap transparan.
+- **Refraksi hanya di kaca navbar**, tidak di baris ikon tab. Lensa tetap aktif (ikon di bawah jari membesar 42%).
+- **Geser tanpa delay**: posisi jari ditulis langsung oleh penangan sentuhan dan dibaca oleh semua layer saat menggambar, jadi gelembung ikut jari di frame yang sama, tidak lagi menunggu dilepas. Serah-terima ke animasi saat jari diangkat tidak melompat. Tap cepat tidak bisa membuat gelembung tersangkut.
+- Versi dinaikkan ke 4.0.6 (versionCode 406).
+
+## 4.0.4 - Bentuk, gaya, dan warna kilau bisa diatur
+- **Kilau yang sudah ada diberi pengaturan, bukan dibuat ulang.** Tiga efek (bintang di sudut, sapuan cahaya, bintang kecil) tetap sama; kini punya tiga pilihan bersama di dialog ekspor video:
+  - **Bentuk**: Bintang (4 titik, seperti sebelumnya), Bintang 6, Bintang 8, Bulat, Hati. Sapuan cahaya tidak berbentuk bintang, jadi hanya mengikuti gaya dan warna.
+  - **Gaya**: Lembut (seperti sebelumnya), Tajam (inti kecil, sinar tipis, sapuan sempit), Halo (cincin tipis, sapuan lebar dan samar).
+  - **Warna**: Putih (seperti sebelumnya), Hangat, Dingin, Emas, Pink, Pelangi (pastel berganti per bintang, dan sapuan jadi spektrum).
+- Preview ikut berubah seketika.
+- Versi dinaikkan ke 4.0.4 (versionCode 404).
+
+## 4.0.3 - Foto Live bertransisi campur ke foto awal
+- **Transisi campur ke foto awal**: gerakan Foto Live tidak lagi melambat lalu berhenti; gambar yang bergerak terus berjalan dan dicampur (dissolve) halus ke foto diam, poster apa adanya, lalu foto itu bertahan sampai akhir klip. Lama transisi bisa diatur: 0,5, 1, atau 1,5 detik.
+- **Durasi bisa diatur untuk Foto Live**: 3, 5, atau 8 detik (Loop tetap 3, 6, atau 10 detik).
+- **Gaya kamera tetap bisa diatur** (Mati, Goyang, Atas-Bawah, Kiri-Kanan, Dinamis, kecepatan Pelan, Sedang, Cepat); kamera dan pemain ikut dicampur ke foto awal.
+- Preview di dialog ekspor memakai transisi, kamera, dan durasi yang sama dengan hasil.
+- Versi dinaikkan ke 4.0.3 (versionCode 403).
+
+## 4.0.2 - Goyangan kamera di video poster, gelembung bening dan tajam, ekspor lebih simpel
+- **Poster Studio, video: goyangan kamera.** Seluruh poster bergoyang halus (geser, sedikit miring) seperti kamera dipegang tangan. Kekuatan dan iramanya mengikuti gerak player (slider "Gerak"). Loop tetap mulus, Foto Live mulai dan berakhir tepat di foto utama. Zoom dihitung otomatis supaya tepi tidak terlihat. Preview memakai goyangan yang sama dengan hasil.
+- **Gelembung navbar bening dan tajam**: susu putih badan hampir dihapus (0,30 jadi 0,04), kilau, wash pelangi, dan pantulan diredupkan, rim putih lebih tipis. Refraksi AGSL dipusatkan di tepi sehingga tengah gelembung jernih; tidak ada pembacaan gambar tambahan di shader.
+- **Bibir gelembung lebih tebal**: radius bibir masuk ke navbar 0,60-0,74 jadi 0,80-0,92 tinggi gelembung, lekukan sedikit lebih dalam.
+- **Gelembung tekan di Home** (TouchFeedback) ikut lebih bening.
+- **Kontrol ekspor Poster Studio disederhanakan**: Gambar/Video, Loop/Foto Live, durasi 3/6/10 dtk, satu slider Gerak (0 = mati), tiga saklar Kilau terpisah (bintang sudut, sapuan cahaya, bintang kecil), Standar/Tinggi. Slider kekuatan kilau dihapus.
+- **Kamera bisa diatur**: gaya Mati, Goyang, Atas-Bawah, Kiri-Kanan, Dinamis (gerak delapan dengan sedikit miring), dan kecepatan Pelan, Sedang, Cepat. Gerak kamera berupa sapuan sinus yang halus ala sinematik; Foto Live memakai Atas-Bawah secara bawaan dan berhenti tepat di foto utama.
+- Versi dinaikkan ke 4.0.2 (versionCode 402).
+
+## 4.0.1 - Gelembung navbar ikut jari, rim putih, kartu Kaca cair
+- **Gelembung tidak lagi macet saat digeser**: penyebabnya, gelembung dikejar jari lewat pegas yang dimulai ulang di setiap gerakan jari, dan pegas yang baru dimulai tidak bergerak di frame pertamanya, jadi selama jari terus bergerak gelembung diam dan baru pindah setelah dilepas. Kini gelembung langsung berada tepat di bawah jari, tanpa jeda.
+- **Warna gelembung sama dengan bibirnya**: bibir di luar navbar tidak lagi memakai bayangan hitam (yang jadi abu-abu); semuanya putih kaca yang sama dengan badan gelembung. Bayangan bibir di dalam navbar dikurangi, susu badan lebih putih di tema terang (nada 0,80 jadi 0,97).
+- **Rim putih tipis** di sekeliling gelembung: halo lembut tipis di dalam dan garis putih murni yang tajam di tepi (tidak transparan, tidak abu-abu).
+- **Bibir gelembung lebih terlihat**: ukuran gelembung tidak diubah; radius bibir masuk lebih dalam ke navbar (0,42 jadi 0,60 tinggi gelembung), lekukannya lebih dalam, kilau dan pelangi lebih jelas.
+- **Poster Studio, kartu gaya Kaca = kaca cair**: badan hampir bening (poster terlihat tembus), cahaya terkumpul di tepi: pita putih lembut, garis sorot putih tajam di sekeliling, serat biru dan merah muda tipis, pantulan melengkung di atas dan kilau kecil di sudut bawah. Bezel buram dihapus.
+- Versi dinaikkan ke 4.0.1 (versionCode 401).
+
+## 4.0.0 - Gelembung navbar pas dan ringan, Foto Live punya akhir diam
+- **Gelembung navbar lebih kecil**: tingginya kini ukuran navbar ditambah sedikit saja (melewati tepi atas dan bawah 6 dp, melewati ujung 4 dp; sebelumnya 16 dan 10 dp), lebarnya sekitar satu tab seperempat (sebelumnya 1,42 kali tingginya, menutupi dua tab).
+- **Tidak terlalu transparan**: badan gelembung kini kaca berembun. Lapisan susunya diberikan shader di bawah ikon, jadi ikon tetap tajam; terang dan gelapnya mengikuti tema.
+- **Tanpa patah-patah saat digeser, shader tetap ada**: bibir kaca membaca gambar 4 kali (dulu 6) dan lebih tipis; efek shader dipakai ulang bila angkanya tidak berubah (ikon dan kaca); angka dibulatkan ke langkah yang tak terlihat. HP yang tidak sanggup menjaga frame rate saat gelembung digeser pindah sendiri ke mode kaca ringan (tanpa pantulan dan dispersi pelangi penuh); HP RAM rendah langsung mulai di mode ringan. Shader tetap menyala di kedua mode.
+- **Foto Live (ekspor video Poster Studio) punya bentuk tetap**: sebelum akhir durasi bergerak dan berkilau seperti Live Photo (mulai dari foto utama); di bagian akhir (0,8 sampai 1,5 detik) berhenti jadi foto diam, poster apa adanya, tanpa gerak dan tanpa kilau. Pratinjau memakai aturan yang sama dengan hasil ekspor.
+- **Foto Live jadi satu file**: memilih Foto Live lalu Simpan menghasilkan Motion Photo (JPEG foto utama + klip yang dikompres di dalamnya, bitrate lebih rendah) di Pictures/LALASI. Di galeri tampil sebagai foto; tahan atau buka untuk memutar seperti Live Photo. Loop biasa tetap MP4 di Movies/LALASI.
+- Versi dinaikkan ke 4.0.0 (versionCode 400).
+
+## 3.2.8 - Bagikan musik jadi satu halaman, gaya iPhone
+- Satu halaman: pratinjau hidup di atas, chip gaya (Musik saja / Pemutar iOS 26 / Lirik) di bawahnya, pilihan baris lirik di halaman yang sama, lalu tombol Bagikan. Salin tautan ada di halaman yang sama.
+- Pratinjau langsung bergerak mengikuti lagu (lirik, progres, sampul sinkron dengan suara).
+- Musik saja: gaya ambient iPhone. Latar dari sampul yang diperbesar, makin berwarna, berputar pelan; sampul besar yang "bernapas", judul, progres, ikon LALASI. Tanpa kartu.
+- Lirik: satu gaya saja, ala Apple Music. Baris besar tebal rata kiri, baris yang dinyanyikan terang dan lainnya redup, menggulir halus ke atas, tiap kata menyala sesuai waktunya. Gaya sinematik dihapus.
+- Pemutar iOS 26: ikon aplikasi LALASI di sisi kanan judul seperti pemutar streaming di iPhone; lirik satu baris tersinkron dengan lagu.
+
+## 3.2.7 - Kilauan bergerak dan akhir Foto Live
+- Ekspor video: kilauan ikut bergerak. Bintang berkilau di sudut glint tiap player (denyut sendiri-sendiri), pita cahaya menyapu kartu mengikuti miring dan putarannya, dan bintang kecil berkedip di sekitar kartu. Bisa dimatikan (Berkilau / Mati).
+- Pilihan Akhir video: Loop (mulus berulang) atau Foto Live (mulai dan berakhir diam seperti foto, gerak dan kilau naik di tengah lalu mereda).
+
+## 3.2.6 - Poster bergerak (video) dan daftar anggota tanpa "Pengguna"
+- Poster Studio > Ekspor: pilihan Gambar atau Video. Video: durasi 2-15 detik, gerak player Bergerak / Diam, kekuatan gerak, resolusi Standar (720) / Tinggi (1080), 30 fps, pratinjau gerak langsung. Hasil MP4 di Movies/LALASI, loop mulus.
+- Info LALASI CHAT: akun yang belum punya profil publik tidak lagi tampil sebagai "Pengguna"; hanya akun dengan nama dan @username asli yang dihitung dan ditampilkan.
+
+
+## 3.2.5 - Anggota dan kirim pesan: akun tanpa profil diperbaiki
+- **Penyebab**: saat akun obrolan otomatis (3.2.3) baru dibuat, layar masuk langsung diganti layar obrolan sehingga proses pembuatan ikut dibatalkan sebelum username dan profil publik ditulis ke database. Akun ada tapi "tanpa profil": tidak muncul di daftar anggota LALASI CHAT, usernamenya kosong ("@"), dan Kirim pesan gagal "Pengguna tidak ditemukan".
+- Pembuatan dan masuk akun kini berjalan sampai selesai walau layarnya berganti.
+- **Perbaikan otomatis**: tiap kali obrolan tersambung, aplikasi memeriksa profil akunmu sendiri dan melengkapi bagian yang hilang (username, nama tampilan, foto, indeks username) tanpa menimpa nama yang sudah kamu ubah. Akun yang sudah terlanjur rusak sembuh sendiri begitu pemiliknya membuka Dengar Bersama dengan versi ini.
+- Daftar anggota LALASI CHAT kini juga menampilkan anggota yang profilnya belum lengkap (dengan nama yang diketahui), dan membaca ulang tanpa urutan bila bacaan berurutan gagal. Baris "@" kosong disembunyikan.
+- Aturan database tidak berubah.
+
+## 3.2.4 - Perbaikan kirim pesan, tombol, dan foto profil
+- **Kirim pesan ke pengguna**: "Pengguna tidak ditemukan" saat menekan Kirim pesan diperbaiki. Profil lawan bicara dibaca dua kali, dan bila tetap gagal dibaca, obrolan dibuat dengan nama yang sudah tampil di daftar; nama dan foto asli menyusul otomatis.
+- **Tombol Cari pengguna / Buat grup / Gabung**: teks tidak lagi terpotong jadi dua baris. Tombol selalu satu baris, lebarnya mengikuti teks, dan deretannya bisa digeser bila layar sempit.
+- **Foto profil akun lain**: foto dikirim ulang otomatis bila server belum memilikinya (unggahan pertama bisa bentrok dengan pembuatan akun, atau gagal saat offline), dan akun obrolan baru langsung membawa foto profil LALASI. Foto yang tadinya hanya terlihat di akunmu sendiri kini tersimpan di server dan terlihat oleh orang lain.
+- Aturan database tidak berubah.
+
+## 3.2.3 - Obrolan masuk otomatis dengan akun LALASI
+- **Tanpa login kedua**: Dengar Bersama dan obrolan memakai akun LALASI yang sedang aktif. Tidak ada lagi layar masuk/daftar obrolan; kirim pesan dan dengar bersama langsung bisa dipakai.
+- Pertama kali dibuka, akun obrolan dibuat otomatis dari nama profil LALASI (username diberi angka bila sudah dipakai) dengan sandi acak yang disimpan terenkripsi di `ChatCredentialVault`. Berikutnya masuk dari vault; ganti akun LALASI ikut mengganti akun obrolan.
+- Bila koneksi gagal, muncul layar "Obrolan belum tersambung" dengan tombol Coba lagi; tidak dibuat akun kedua. Form masuk lama tetap ada sebagai cadangan ("Pakai akun obrolan yang sudah ada").
+- Tombol "Keluar dari akun" di pengaturan obrolan dihapus; keluar dari obrolan mengikuti keluar dari akun LALASI.
+- Aturan database tidak berubah; tidak perlu mempublikasikan ulang `firebase/database.rules.json`.
+
+## 3.2.2 - Foto profil sinkron di anggota dan pesan
+- Lihat catatan "Foto profil sinkron" di 3.2.1 di bawah; versi ini hanya menaikkan nomor versi agar bisa dipasang di atas 3.2.1.
+
+## 3.2.1 - Dengar Bersama jadi satu halaman, pencarian pengguna, kirim ke LALASI CHAT
+- **Satu halaman**: Obrolan dan Pengguna tidak lagi halaman terpisah. Dengar Bersama memuat lagu yang sedang diputar, semua obrolan (LALASI CHAT, pribadi, grup) dengan tombol sesi Mulai / Gabung / Buka di tiap baris, kolom cari, filter (Semua, Belum dibaca, Grup, Pengguna), daftar pengguna, tombol grup baru / gabung kode / chat pribadi dan pengaturan akun obrolan.
+- Panel **Dengar Bersama** di Profil tanpa teks keterangan, setinggi baris kartu lain (60 dp), ikon, judul, dan panah.
+- Tipografi dan ukuran tombol dirapikan di halaman itu: judul 22, nama baris 15, keterangan 13, tombol 12-13; tombol ikon 40 dp, chip 32 dp, tombol sesi 30 dp.
+- **Pencarian pengguna**: username yang benar kini selalu ketemu. Hasil digabung dari halaman pertama akun, pembacaan ulang bila kosong (akun baru tidak tertahan cache 30 dtk), pencarian awalan username dan nama tampilan di server, dan indeks username persis (akun yang profil publiknya hilang tetap ketemu). Akunmu sendiri ikut tampil dengan tanda "Kamu" (tanpa tombol kirim pesan).
+- **LALASI CHAT**: pesan yang gagal terkirim tidak lagi hilang diam-diam. Teks tetap di kotak pesan dan muncul alasannya. Bila server menolak, aplikasi menyebut bahwa aturan database perlu dipublikasikan ulang.
+- **Foto profil sinkron**: foto di daftar anggota (LALASI CHAT dan grup), di samping setiap pesan (milikmu di kanan, orang lain di kiri, juga di chat pribadi), dan di daftar pengguna kini selalu foto dari Pengaturan profil. Fotomu sendiri diambil langsung dari Pengaturan profil (langsung berubah tanpa menunggu server); foto orang lain mengikuti profil mereka secara langsung. Membuka Profil menyambungkan sesi chat, jadi foto baru terkirim ke server saat diganti.
+- **Wajib**: tempel ulang `firebase/database.rules.json` ke Firebase Console (Realtime Database > Rules > Publish). Versi ini menambah indeks `displayName`, dan tanpa aturan terbaru LALASI CHAT tidak bisa membaca atau mengirim pesan.
+
+## 3.2.0 - LALASI CHAT (obrolan global)
+- Obrolan baru **LALASI CHAT** di daftar Obrolan (selalu paling atas, ikon globe): satu ruang untuk semua pengguna LALASI. Tampilan dan sistemnya sama seperti obrolan grup (nama pengirim, balasan, reaksi, bagikan lagu, hapus pesan sendiri), tetapi tanpa tombol keluar, tanpa admin, dan tanpa kode grup.
+- Info LALASI CHAT: daftar anggota dengan kolom cari. Ketuk anggota untuk melihat profil lalu **Kirim pesan** (chat pribadi). Pengirim di dalam obrolan juga bisa diketuk.
+- Tema obrolan kini pribadi di **semua** obrolan (LALASI CHAT, chat pribadi, dan grup): disimpan di ponsel tiap akun per ruang, tidak dikirim ke server, dan tidak ada lagi pesan "mengganti tema obrolan" untuk orang lain. Ruang yang belum pernah kamu beri tema tetap tampil seperti sebelumnya.
+- Akun otomatis menjadi anggota saat membuka Obrolan (`globalMembers/<uid>`). Tidak ada tanda terbaca dan tidak ada indikator mengetik di ruang global; Dengar Bersama tidak tersedia di sana.
+- Profil: panel Dengar Bersama dan Obrolan disatukan menjadi satu panel panjang **Dengar Bersama**. Obrolan (LALASI CHAT, pribadi, grup) dibuka dari kartu di halaman Dengar Bersama.
+- Profil: Pengaturan dirapikan menjadi tiga kartu panjang berlabel (Pemutar, Tampilan & Data, Lanjutan) dengan baris dan garis pemisah yang sama seperti kartu Akun & aplikasi, menggantikan kisi dua kolom.
+- **Wajib**: tempel ulang `firebase/database.rules.json` ke Firebase Console (Realtime Database > Rules > Publish). Tanpa itu LALASI CHAT tidak bisa membaca atau mengirim pesan.
+
+## 3.1.0 - Ganti akun yang sebenarnya, pemutar dan widget dirapikan
+- Ganti akun kini benar-benar berganti: tiap akun punya library, playlist, recap, riwayat putar, pencarian, antrean, sampul playlist dan antrean scrobble sendiri (`AccountData.kt`). Akun baru mulai dari kosong; akun yang pernah login kembali persis seperti saat ditinggalkan. Data dipindah saat aplikasi dimuat ulang (sebelum database dibuka), jadi tidak ada file yang ditukar saat dipakai. Google lain yang masuk tidak mewarisi data Google sebelumnya (disimpan terpisah). "Keluar ke Welcome" menyimpan datanya dan membuka Welcome yang kosong.
+- Pemutar LALASI iOS: label format (OPUS) dihapus; bilah progres dipendekkan dan waktu menempel tepat di bawahnya, rata dengan ujung bilah.
+- Pengaturan Lirik: "Terjemahan dari YouTube" dan "Sinkronkan lirik dengan video musik" kini saklar langsung, bukan tautan ke halaman lain. Sama untuk "Sembunyikan bar atas/bawah" di Perilaku aplikasi.
+- Gaya widget: judul ganda dihapus, tipografi halaman dan editor memakai Inter seperti bagian lain, tombol terbaca di tema Terang. Frost kini jujur: 0% = cover tanpa blur, dan blur di widget sama dengan pratinjau editor (radius mengikuti ukuran gambar, bukan batas piksel tetap). Nilai Frost lama dikonversi sekali agar tampilan widget yang sudah ada tidak berubah.
+
+## 3.0.5 - Pembaruan dari dalam aplikasi
+- "Periksa pembaruan" dan pop-up update di Home aktif: membaca Releases repo tirtaargi-crypto/LALASI, unduh dan pasang APK dari aplikasi. Workflow GitHub Actions membuat Release `v<versionName>` otomatis.
+
+## 3.0.1 - 3.0.4 - Akun, obrolan
+- Ganti akun: opsi "Keluar ke Welcome" (data akun tetap tersimpan), akun Google tersimpan langsung pulih dari Welcome, login chat disimpan terenkripsi per akun dan masuk otomatis saat berpindah akun.
+- Obrolan: tombol play pada pesan lagu yang dibagikan menyala mengikuti pemutar (play / jeda / lanjut).
+- Fitur Guitar Chord Player sempat dibuat (3.0.2 - 3.0.3) lalu dihapus di 3.0.4 atas permintaan.
+
+## 2.4.17
+- Animated Art di LALASI iOS (pengaturan di Tampilan > Pemain), antrean LALASI iOS berfungsi, navbar lebih ringkas dan simetris.
+
+
+## LALASI 2.4.10 — Gaya player "LALASI iOS" dan equalizer di samping judul
+- Gaya player baru "LALASI iOS" (`LalasiIosPlayerStyle.kt`), kini default: sampul penuh di atas yang memudar, judul + equalizer, tombol suka dan •••, bilah progres dengan waktu dan lencana format, transport, volume, baris lirik / output / antrean. Instalasi yang masih Flagship dipindah sekali. Tanpa mode landscape: selalu tegak, menu "Rotate" disembunyikan.
+- `TitleEqualizer` (`TitleEqualizer.kt`): batang equalizer di samping judul di LALASI iOS dan Flagship, saklar di Customise > Player.
+
+## LALASI 2.4.8 — Pemutar iOS 26: lirik satu baris, menu tidak terpotong
+- Kartu "Pemutar iOS 26" di Bagikan lagu: lirik di bawah sampul tampil satu baris, katanya menyala satu per satu, memudar sebelum baris berikutnya; sampul selalu persegi dengan garis tepi tipis; waktu kiri dan kanan selalu tampil.
+- Tombol "Ubah latar" pindah ke dalam bingkai gambar; panel Foto Poster Studio membungkus tombolnya dan punya ruang di bawah.
+
+## LALASI 1.0.8 — Liquid Glass widget collection and minimal loading
+- Added 10 home-screen widgets (compact, square, wide, expanded, large, live lyrics, compact lyrics, wide lyrics, minimal, artwork) with per-widget picker previews.
+- Added Shuffle/Repeat widget actions, a synchronized Live Lyrics widget, shared artwork darkening/vignette.
+- Rebuilt the loading animation (logo + "LALASI menulis" only) and unified the splash colour.
+
+## LALASI 1.0.0 — Remaining redesign continuation
+- Applied the shared Liquid Glass surface treatment to Settings category/recommended cards and Library tab tracks/chips.
+- Corrected Settings official logo rendering to preserve its original aspect ratio using `ContentScale.Fit`.
+- Preserved the existing Home, Search, Collection, Profile, Now Playing, Lyrics, Ambient, and Settings feature implementations.
+- Retained the previously applied Home painter-resource crash fix.
+-
