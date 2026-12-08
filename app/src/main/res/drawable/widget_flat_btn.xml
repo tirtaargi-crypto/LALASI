@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flat transport button: no disc, just the glyph; a soft round highlight appears only while it is pressed. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true"><shape android:shape="oval"><solid android:color="#33FFFFFF" /></shape></item>
+    <item><shape android:shape="oval"><solid android:color="#00000000" /></shape></item>
+</selector>
