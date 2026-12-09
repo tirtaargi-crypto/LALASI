@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_quality_title">Audio quality</string>
+    <string name="audio_quality_desc">Lossless or Opus</string>
+    <string name="audio_quality_detail">Pick Lossless (FLAC, the way Apple Music names it) or Opus. Lossless is the default; Opus uses less data. The player\'s badge says which one is playing.</string>
+    <string name="audio_quality_sheet_title">Audio quality</string>
+    <string name="audio_quality_sheet_body">Pick the sound the player uses. A label on the player tells what is playing.</string>
+    <string name="audio_quality_format">Format</string>
+    <string name="audio_quality_lossless">Lossless</string>
+    <string name="audio_quality_lossless_label">LOSSLESS · FLAC</string>
+    <string name="audio_quality_lossless_hint">FLAC with every bit of the master, like Apple Music Lossless. The default.</string>
+    <string name="audio_quality_opus">Opus</string>
+    <string name="audio_quality_opus_label">OPUS</string>
+    <string name="audio_quality_opus_hint">About 160 kbps from YouTube. Smaller, so it uses less data.</string>
+    <string name="audio_quality_flac_level">FLAC level</string>
+    <string name="audio_quality_flac_only_lossless">The FLAC level only applies to Lossless.</string>
+    <string name="audio_quality_apply">Apply</string>
+    <string name="flac_level_cd">CD</string>
+    <string name="flac_level_cd_label">16-bit</string>
+    <string name="flac_level_cd_hint">The usual 16-bit output.</string>
+    <string name="flac_level_hires">Hi-Res</string>
+    <string name="flac_level_hires_label">24-bit</string>
+    <string name="flac_level_hires_hint">24-bit float output, every song at the rate it has.</string>
+    <string name="flac_level_studio">Studio</string>
+    <string name="flac_level_studio_label">24-bit · Sinc</string>
+    <string name="flac_level_studio_hint">24-bit float output and the hi-fi resampler, so songs reach the output at its own rate.</string>
+</resources>
