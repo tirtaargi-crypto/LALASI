@@ -1,0 +1,32 @@
+LALASI
+Copyright (C) 2026 LALASI Danrey. All rights reserved where permitted.
+
+LALASI is created and maintained by LALASI Danrey (com.danrey.lalasi).
+The LALASI name, logo, launcher icon, poster/player designs and the original
+LALASI source code are the work of LALASI Danrey.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License, version 3, as published by the
+Free Software Foundation (see the LICENSE file, which is the unmodified GPL v3
+text).
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+Third-party modules, providers and open source dependencies keep their own
+authors, licenses and attribution. Keep this notice and the existing copyright
+and attribution notices in any copy or modified version.
+
+---
+Liquid glass bubble navigation bar (app/.../ui/component/LiquidNavBar.kt and ui/component/liquid/*)
+is adapted from Kyant0/AndroidLiquidGlass (LiquidBottomTabs, DampedDragAnimation, InteractiveHighlight),
+Copyright Kyant, licensed under the Apache License 2.0: https://github.com/Kyant0/AndroidLiquidGlass
+The backdrop library source (io.github.kyant0:backdrop 2.0.2, Apache-2.0) is included under app/src/main/kotlin/com/kyant/backdrop.
+
+---
+WaveBits one-touch geometric runner: native Jetpack Compose adaptation of the
+core one-touch runner concept and visual direction from anaygoenka/GeometryDash
+(https://github.com/anaygoenka/GeometryDash), MIT License. The LALASI version
+uses its own Compose implementation and integrates the game clock with the
+LALASI playback transport; the upstream JavaScript source is not bundled.
