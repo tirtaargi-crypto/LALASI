@@ -1,0 +1,124 @@
+# Laporan terbaru - LALASI 5.0.9
+
+## Perbaikan lanjutan (versi tetap 5.0.9)
+| Area | Perubahan |
+|---|---|
+| Foto Live | Gerak kartu, kamera, dan irama kilau kini **sama persis dengan Loop** (`PosterMotion.at` + `camera` mode loop + `PosterSparkle` mode loop) selama bagian geraknya, dengan aturan siklus utuh yang sama (`PosterMotion.liveCycles`). Yang tetap khas Live: melebur dari foto kunci di awal (~0,5 dtk, `liveBlendInFraction`) dan melebur kembali ke foto kunci di akhir (`liveMix`). `PosterMotion.live` ditandai deprecated. Berlaku di pratinjau dan ekspor. |
+| Kilau, gaya Tajam | Bintang 4 titik kartu kini ikut gaya: Tajam = sinar runcing tanpa blur, inti kecil rapat, pusat putih keras (`sharpFlare`). Inti panas per frame juga lebih kecil. |
+| Kilau, gaya Halo | Bintang 4 titik kartu kini ikut gaya: bintang lembut + cincin cahaya, cincin tipis tajam, dan cincin luar samar (`haloRing`). Sprite di-cache per gaya (kunci ditambah `style`). |
+| Patah-patah | (1) Pratinjau memakai jadwal frame tetap 30 fps (bukan "jeda setelah frame"), dan posisi gerak dihitung untuk saat frame tampil di layar. (2) Lapisan sapuan cahaya (`saveLayer`) hanya seluas jalur miring yang disentuh pita, bukan seluruh kartu: gambar sama, alokasi/composite per frame jauh lebih kecil. Resolusi tidak diturunkan. |
+| Versi | Tetap 5.0.9, versionCode 509. |
+Status: **belum dikompilasi di lingkungan penyusun**; kirim log bila ada error.
+
+
+## Yang berubah di 5.0.9
+| Area | Perubahan |
+|---|---|
+| Pratinjau ekspor | `ExportDialog`: render kerja maks `PreviewMaxPx` 720 px, turun x0,8 bila rata-rata frame > `PreviewFrameBudgetMs` 30 ms (min. `PreviewMinPx` 360). Gambar dipasang lewat `Canvas` (state dibaca di fase gambar saja). |
+| Kilau | `PosterSparkle.drawFlare`: `starFlare` di-cache sebagai sprite (`LruCache` 24 MB, kunci ukuran-bucket/warna/kekuatan), tiap frame cuma diskalakan + alpha. Bintang SHAPE_STAR4 selalu bintang lensa kartu; warna hanya `tint` (pelangi dikuantisasi 24 langkah). |
+| Suara lagu | File baru `PosterAudio.kt`: `lyrics()` (sama seperti share lagu), `renderClip()` (Media3 Transformer, audio saja, `ShareAudioFade`, harus di main thread), `mux()` (MediaExtractor + MediaMuxer, sampel diselang-seling, suara dipotong di akhir gambar). Popup ♪ di ekspor; pratinjau pakai `SongPreviewPlayer` milik share lagu dan musik aplikasi dijeda lalu dilanjutkan saat dialog ditutup. |
+| Versi | 5.0.9, versionCode 509. |
+Status: **belum dikompilasi di lingkungan penyusun**; kirim log bila ada error.
+
+## Yang berubah di 5.0.2
+| Area | Perubahan |
+|---|---|
+| Bintang sudut | `Layer.starBaked` (tidak disimpan) + `PosterDoc.withAnimatedStar`: di video, kartu digambar tanpa bintang diam; `PosterSparkle` menggambar satu bintang (starFlare + inti) di titik `glintPoint` yang sama. |
+| Tempo | `beat` per siklus: sapuan 0,06-0,64, bintang naik 0,58, puncak 0,70, hilang 0,93, lalu jeda. Berlaku Loop dan Foto Live. |
+| Bagikan Lagu | Label Ambient / Player, `LyricsPanel` + `LyricsPage` layar penuh, `ShareExportDialog` saat ekspor. |
+| Versi | 5.0.2, versionCode 502. |
+Status: **belum dikompilasi di lingkungan penyusun**; kirim log bila ada error.
+
+## Yang berubah di 5.0.1
+
+## Yang berubah di 5.0.1
+| Area | Perubahan |
+|---|---|
+| Poster Studio | `ExportDurations` = 3, 5, 10, 15, 20, 25, 30 dtk untuk Loop dan Foto Live (baris chip bisa digeser). Bawaan 5 dtk. |
+| Mini player | `PillCornerRadius` = `PillHeight / 2` (kapsul tetap); radius lensa di `MorphingCover` = setengah tinggi mini. |
+| PopupSheet | Parameter baru `tall`: sheet setinggi layar di bawah status bar. |
+| Bagikan Lagu | `showEditor` / `showSharePage` satu halaman `tall`: pratinjau ~52% tinggi layar, tombol Ubah latar penuh lebar, chip gaya, kartu iOS (warna, opasitas, blur) di halaman, Pilih lirik untuk semua gaya (`ensurePick`), garis waktu, lalu blok ekspor (`ShareExportBlock`: sebagai video, aplikasi, kualitas, progres). Tombol bawah = Ekspor. |
+| Versi | versionName 5.0.1, versionCode 501. |
+Catatan: pemilih latar (video / diam) tetap halaman tersendiri karena punya pager sendiri, tapi kini dibuka dari tombol Ubah latar di halaman yang sama.
+Status: **belum dikompilasi di lingkungan penyusun**; kirim log bila ada error.
+
+## Yang berubah di 5.0.0
+
+Satu-satunya laporan di repo ini. Laporan lama (2.x dan sebelumnya) sudah dihapus; ringkasannya ada di `CHANGELOG.md`.
+Status: **belum dikompilasi di lingkungan penyusun**, build pertama lewat GitHub Actions; kirim log bila ada error.
+
+## Yang berubah di 5.0.0 (mini player = kaca navbar)
+| Area | Perubahan |
+|---|---|
+| Ukuran | `MiniPlayerHeight` 64 -> 76 dp = `LiquidBarHeight`: pil dan lingkaran navbar yang menciut sama tinggi. `PillHeight` dan `miniHeight` (MorphingCover) mengikuti konstanta itu; sampul mini 48 -> 56 dp. `MiniPlayerCollapsedDrop` dihitung dari tinggi keduanya (14 + 38 + 38 = 90 dp) supaya pil sejajar tengah dengan lingkaran. |
+| Kaca | Mini player memakai `drawBackdrop` yang sama dengan navbar (`SheetPillBarGlass`): backdrop halaman yang sama (`LocalNavGlassBackdrop`), warna `liquidGlassContainerColor`, vibrancy + blur 8 dp + lens 24 dp, rim = highlight library. Garis rim lama (`drawChromeOutline`, `drawCalmRim`) tidak digambar lagi di atasnya. Tanpa navbar liquid, kaca lama tetap jadi cadangan. |
+| Fungsi | Tidak berubah: sudut 20 dp -> kapsul saat navbar menciut -> kotak saat sheet membuka, kaca memudar di 8% buka, tap/geser/tilt/motion blur sama. |
+| Versi | versionName 5.0.0, versionCode 500. |
+Status: **belum dikompilasi di lingkungan penyusun**; kirim log bila ada error.
+
+## Yang berubah di 4.0.4
+| Area | Perubahan |
+|---|---|
+| Poster Studio, kilau | `ShineOptions` dapat `shape`, `style`, `color` (bersama untuk tiga efek). `PosterSparkle.star` dan pita sapuan mengikuti; bawaan (Bintang, Lembut, Putih) sama dengan sebelumnya. Dialog ekspor: tiga baris pilihan di bawah saklar kilau. |
+| Versi | versionName 4.0.4, versionCode 404. |
+Status: **belum dikompilasi di lingkungan penyusun**; kirim log bila ada error.
+
+## Yang berubah di 4.0.3
+| Area | Perubahan |
+|---|---|
+| Poster Studio, Foto Live | `PosterMotion.liveBlend` + `liveBlendFraction`: gerak tidak lagi diredam di akhir, tapi dicampur ke foto diam (`still`, dirender sekali) selama 0,5/1/1,5 dtk. Dipakai di `PosterVideo.encode` dan preview. Durasi Foto Live 3/5/8 dtk. |
+| Versi | versionName 4.0.3, versionCode 403. |
+Status: **belum dikompilasi di lingkungan penyusun**; kirim log bila ada error.
+
+## Yang berubah di 4.0.2
+| Area | Perubahan |
+|---|---|
+| Poster Studio | `PosterMotion.camera` + `drawWithCamera`: goyangan kamera mengikuti kekuatan gerak player, dipakai di `PosterVideo.encode` dan preview ekspor. Dialog ekspor disederhanakan. |
+| Navbar | Frost 0,04/0,05, glint dan wash diredupkan, lensa lebih tajam di tepi, `lb` 0,80-0,92, `depthL` 0,40. |
+| Versi | versionName 4.0.2, versionCode 402. |
+Status: **belum dikompilasi di lingkungan penyusun**; kirim log bila ada error.
+
+## Yang berubah di 4.0.1
+| Area | Perubahan |
+|---|---|
+| Navbar | Geser tidak macet: `bubbleIndex.snapTo(finger)` menggantikan `animateTo` yang dibatalkan tiap event sentuh. Warna bibir luar = putih kaca (tanpa hitam). Rim putih tajam. Bibir dalam lebih dalam (`lb` 0,60, `depthL` 0,34). Nada susu tema terang 0,97. |
+| Poster Studio | Kartu Kaca: kaca cair bening, sorot tepi putih tajam, serat warna tipis, pantulan melengkung. |
+| Versi | versionName 4.0.1, versionCode 401. |
+Status: **belum dikompilasi di lingkungan penyusun**; kirim log bila ada error.
+
+## Yang berubah di 4.0.0
+| Area | Perubahan |
+|---|---|
+| Navbar | Gelembung: reach 16/10 dp jadi 6/4 dp, lebar 1,24 tab (min. setinggi bar). Badan berembun lewat shader (`frostA`, `frostTone`) di bawah ikon. |
+| Performa | Shader kaca: 4 sampel dispersi, bibir lebih tipis, efek di-cache, uniform dibulatkan; mode ringan otomatis (`lite`) bila frame > 28 ms berulang; RAM rendah mulai ringan. |
+| Poster Studio | Foto Live: bagian gerak lalu bagian diam di akhir (`PosterMotion.liveMoveFraction`), kilau memudar sebelum diam; pratinjau = ekspor. |
+| Versi | versionName 4.0.0, versionCode 400. |
+Status: **belum dikompilasi di lingkungan penyusun**; kirim log bila ada error.
+
+## Yang berubah di 3.2.1
+| Area | Perubahan |
+|---|---|
+| Halaman | Dengar Bersama = satu halaman untuk lagu, obrolan, cari, filter, pengguna, dan tombol lain. Route `chat_list` dan `chat_users` dihapus. |
+| Profil | Panel Dengar Bersama tanpa keterangan, tinggi 60 dp. |
+| Pencarian | Gabungan halaman akun, baca ulang, awalan server (username, nama tampilan), dan indeks username persis. Akun sendiri ikut tampil. |
+| LALASI CHAT | Gagal kirim kini terlihat (teks tetap, ada alasan). Penolakan server menyebut aturan database. |
+| Aturan | `.indexOn` users: username + displayName. Wajib publish ulang. |
+
+## Yang berubah di 3.0.x
+| Area | Perubahan |
+|---|---|
+| Ganti akun | Opsi "Keluar ke Welcome": akun disimpan utuh, sesi dikeluarkan, kembali ke Welcome. Akun Google tersimpan pulih langsung dari Welcome. |
+| Login chat | Username + kata sandi chat disimpan per akun (terenkripsi AES-GCM, kunci Android Keystore) dan masuk otomatis saat berpindah akun. Akun yang login sebelum versi ini perlu login chat sekali lagi. |
+| Obrolan | Tombol play di pesan lagu yang dibagikan menyala (cincin berdenyut + ikon jeda) saat lagunya diputar; ketuk untuk jeda / lanjut. |
+| Pembaruan | Pengecekan update aktif dan menunjuk ke Releases repo tirtaargi-crypto/LALASI; pop-up di Home + unduh dan pasang APK. Workflow membuat Release `v<versionName>` berisi APK arm64. |
+| Guitar Chord Player | Dibuat lalu dihapus penuh di 3.0.4 (permintaan). Tidak ada sisa kodenya. |
+| Dokumentasi | Laporan lama dihapus, README ditulis ulang singkat, screenshot dihapus. |
+
+## Syarat pembaruan otomatis
+1. Repo publik (aplikasi membaca Releases tanpa token).
+2. `versionName` / `versionCode` di `app/build.gradle.kts` naik tiap rilis.
+3. APK ditandatangani keystore yang sama (`app/persistent-debug.keystore`) agar terpasang di atas versi lama.
+
+## Catatan keamanan sebelum repo publik
+- `app/google-services.json` dan kunci klien Firebase ikut di repo. Kunci klien Firebase bukan rahasia, tetapi aturan database (`firebase/database.rules.json`) harus ketat karena chat memakainya, dan sebaiknya batasi kunci di Google Cloud Console (paket + SHA-1).
+- Jangan commit keystore rilis atau kunci pribadi.
