@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same disc for the light look: dark, with a white glyph. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true"><shape android:shape="oval"><solid android:color="#E014161C" /></shape></item>
+    <item><shape android:shape="oval"><solid android:color="#FF14161C" /></shape></item>
+</selector>
