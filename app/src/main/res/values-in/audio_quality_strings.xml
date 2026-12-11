@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_quality_title">Kualitas audio</string>
+    <string name="audio_quality_desc">Lossless atau Opus</string>
+    <string name="audio_quality_detail">Pilih Lossless (FLAC, seperti penamaan Apple Music) atau Opus. Lossless adalah bawaan; Opus lebih hemat kuota. Label di pemutar menunjukkan yang sedang diputar.</string>
+    <string name="audio_quality_sheet_title">Kualitas audio</string>
+    <string name="audio_quality_sheet_body">Pilih suara yang dipakai pemutar. Label di pemutar menunjukkan apa yang sedang diputar.</string>
+    <string name="audio_quality_format">Format</string>
+    <string name="audio_quality_lossless">Lossless</string>
+    <string name="audio_quality_lossless_label">LOSSLESS · FLAC</string>
+    <string name="audio_quality_lossless_hint">FLAC dengan semua bit master, seperti Apple Music Lossless. Bawaan.</string>
+    <string name="audio_quality_opus">Opus</string>
+    <string name="audio_quality_opus_label">OPUS</string>
+    <string name="audio_quality_opus_hint">Sekitar 160 kbps dari YouTube. Lebih kecil, jadi hemat kuota.</string>
+    <string name="audio_quality_flac_level">Level FLAC</string>
+    <string name="audio_quality_flac_only_lossless">Level FLAC hanya berlaku untuk Lossless.</string>
+    <string name="audio_quality_apply">Terapkan</string>
+    <string name="flac_level_cd">CD</string>
+    <string name="flac_level_cd_label">16-bit</string>
+    <string name="flac_level_cd_hint">Keluaran 16-bit yang biasa.</string>
+    <string name="flac_level_hires">Hi-Res</string>
+    <string name="flac_level_hires_label">24-bit</string>
+    <string name="flac_level_hires_hint">Keluaran 24-bit float, setiap lagu di laju sampelnya sendiri.</string>
+    <string name="flac_level_studio">Studio</string>
+    <string name="flac_level_studio_label">24-bit · Sinc</string>
+    <string name="flac_level_studio_hint">Keluaran 24-bit float dan resampler hi-fi, jadi lagu sampai ke keluaran di laju keluarannya sendiri.</string>
+</resources>
