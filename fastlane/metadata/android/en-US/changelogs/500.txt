@@ -1,0 +1,1 @@
+Mini player now matches the nav bar: same height and the same liquid glass

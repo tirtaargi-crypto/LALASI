@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "544062347888",
+    "firebase_url": "https://lalasi-8f89e-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "lalasi-8f89e",
+    "storage_bucket": "lalasi-8f89e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:544062347888:android:d60f64e1721b9ac17eb2b5",
+        "android_client_info": {
+          "package_name": "com.danrey.lalasi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDukvB8OJ4mAQmIQlC9i3gSjTOFcI2IQgM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
