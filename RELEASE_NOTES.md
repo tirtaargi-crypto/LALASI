@@ -1,0 +1,7 @@
+- **Recap baru**: pembuka penuh sampul lagumu dengan nama bulan beranimasi.
+- **Poster Studio lebih rapi**: subjek foto tampil utuh di depan pemutar, dengan bayangan yang makin lembut saat Kedalaman dinaikkan.
+- **Potongan subjek lebih halus**: tepi cut-out foto lebih bersih dan stabil di foto besar.
+- **Api streak baru**: api berlapis dengan percikan, warnanya berubah tiap tingkat.
+- **Popup streak**: perayaan baru untuk 3, 10, 30, 60, 100 sampai 1000 hari.
+- **Popup update**: tampilan baru dengan daftar perubahan yang ringkas.
+- **Perbaikan force close**: memutar baris terakhir playlist dan lanjut ke lagu berikutnya saat layar mati tidak lagi menutup aplikasi.
