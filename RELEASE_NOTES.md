@@ -1,0 +1,5 @@
+- **Recap baru**: pembuka penuh sampul lagumu dengan nama bulan beranimasi.
+- **Playlist sampai habis**: semua lagu playlist diputar dulu sebelum lagu lain.
+- **Api streak baru**: api berlapis dengan percikan, warnanya berubah tiap tingkat.
+- **Popup streak**: perayaan baru untuk 3, 10, 30, 60, 100 sampai 1000 hari.
+- **Popup update**: tampilan baru dengan daftar perubahan yang ringkas.
